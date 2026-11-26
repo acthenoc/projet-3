@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant 5 Étoiles — Réservation Gastronomique</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-scene" aria-hidden="true"></div>
+
+  <div class="topbar">
+    <span class="topbar-label">Aperçu maquette :</span>
+    <div class="topbar-actions">
+      <button type="button" class="tab-btn active" id="tabFormulaire">1. Formulaire</button>
+      <button type="button" class="tab-btn" id="tabConfirmation">2. Confirmation</button>
+      <button type="button" class="tab-btn" id="tabCommande">3. Commande (&lt; 30 min)</button>
+      <button type="button" class="tab-btn" id="tabAvis">4. Avis client</button>
+      <button type="button" class="tab-btn" id="tabReset">Réinitialiser</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <main class="container">
+    <header class="site-header">
+      <img
+        src="logo.jpeg"
+        alt="Logo Restaurant 5 Étoiles — Bon goût, grand plaisir !"
+        class="brand-logo"
+        onerror="this.style.display='none'"
+      />
+      <div class="site-brand-info">
+        <span class="eyebrow">Table Gastronomique • 5 Étoiles</span>
+        <div class="site-title">Restaurant 5 Étoiles</div>
+        <p class="site-slogan">Bon goût, grand plaisir. 2 réservation = +1 pt Donc 10 pts = 1 plat offert</p>
+      </div>
+      <span class="badge-horaires">Mar–Dim • Fermé Lun</span>
+    </header>
+
+    <section id="formulaire" class="card view-enter">
+      <div class="section-header">
+        <div>
+          <h1>Réserver votre table</h1>
+          <p>Sélectionnez votre créneau et cumulez des points à chaque réservation</p>
+        </div>
+      </div>
+
+      <div class="grid-form">
+        <div class="full-width field-group">
+          <label for="nom">Nom complet *</label>
+          <input type="text" id="nom" placeholder="Ex. : Koffi Mensah" />
+          <div id="apercuPointsForm" class="points-hint"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="date">Date *</label>
+          <input type="date" id="date" />
+        </div>
+
+        <div class="field-group">
+          <label for="heure">Heure *</label>
+          <input type="time" id="heure" />
+        </div>
+
+        <div class="field-group">
+          <label for="personnes">Nombre de personnes *</label>
+          <input type="number" id="personnes" min="1" max="8" placeholder="Ex. : 4" />
+        </div>
+
+        <div class="field-group">
+          <label for="zone">Zone souhaitée *</label>
+          <select id="zone">
+            <option value="salle">Salle principale</option>
+            <option value="vip">Espace VIP</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" id="btnReserver" class="btn-primary btn-luxe">
+        <span>Confirmer la réservation (+1 point)</span>
+      </button>
+
+      <div id="message" class="message error" role="alert"></div>
+
+      <div class="infos-services">
+        <strong>Horaires de service &amp; Fidélité :</strong><br />
+        • Mardi au vendredi : 12h00–14h30 puis 19h00–23h30<br />
+        • Samedi et dimanche : service continu de 12h00 à 00h30<br />
+        • Programme fidélité : 2 réservation rapporte <strong>1 point</strong>. Dès <strong>10 points</strong>, ( soit 20 réservation dans le trimestre ), profitez d'un  <strong>plat offert au choix</strong> sur votre commande. Les points sont remise à zéro à chaque nouveau trimestre.
+      </div>
+    </section>
+
+    <section id="confirmation" class="card" hidden>
+      <div class="conf-top">
+        <div>
+          <span class="eyebrow">Votre table est réservée</span>
+          <h2>Réservation confirmée</h2>
+        </div>
+        <span class="ref-pill" id="cNumero">#000000</span>
+      </div>
+
+      <p id="merci" class="merci-texte"></p>
+
+      <div id="fideliteBox" class="fidelite-box">
+        <div class="fidelite-header">
+          <span id="fideliteBadge" class="fidelite-badge">0 / 10 points</span>
+          <span id="fideliteStatut" class="fidelite-statut"></span>
+        </div>
+        <div class="fidelite-track" aria-hidden="true">
+          <div id="fideliteFill" class="fidelite-fill"></div>
+        </div>
+        <p id="fideliteDetail" class="fidelite-detail"></p>
+      </div>
+
+      <div class="recap-box">
+        <div class="recap-row"><span>Client</span><strong id="cNom"></strong></div>
+        <div class="recap-row"><span>Date</span><strong id="cDate"></strong></div>
+        <div class="recap-row"><span>Heure</span><strong id="cHeure"></strong></div>
+        <div class="recap-row"><span>Convives</span><strong id="cPersonnes"></strong></div>
+        <div class="recap-row"><span>Table attribuée</span><strong id="cEspace"></strong></div>
+      </div>
+
+      <button type="button" id="btnNouvelle" class="btn-secondary">Faire une nouvelle réservation</button>
+
+      <div id="zoneCommande" hidden>
+        <hr class="separateur" />
+        <span class="eyebrow">Service Majordome</span>
+        <h2 class="titre-commande">Commande anticipée</h2>
+        <p class="sous-titre-commande">
+          Votre table est dans moins de 30 minutes : sélectionnez vos mets et rafraîchissements afin qu'ils soient dressés dès votre arrivée.
+        </p>
+
+        <div id="blocPlatOffert" class="plat-offert-box" hidden>
+          <div class="plat-offert-titre">
+            <span>★ Récompense 10 points débloquée : choisissez votre plat offert</span>
+          </div>
+          <p class="plat-offert-texte">
+            Sélectionnez un plat ci-dessous pour l'obtenir gratuitement sur cette commande (10 points seront utilisés lors de la validation).
+          </p>
+          <select id="selectPlatOffert">
+            <option value="">-- Aucun plat offert sélectionné --</option>
+          </select>
+        </div>
+
+        <div id="menu"></div>
+
+        <div class="commande-footer">
+          <div class="total-box">
+            Total estimé : <span id="totalCommande" class="total-chiffre">0</span> FCFA
+            <div id="remiseOffert" class="remise-texte"></div>
+          </div>
+          <div class="commande-actions">
+            <button type="button" id="btnPasCommander" class="btn-secondary">Commander sur place</button>
+            <button type="button" id="btnCommander" class="btn-primary btn-luxe btn-inline">
+              <span>Valider la commande</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="messageCommande" class="message success"></div>
+      </div>
+
+      <div id="zoneAvis" class="avis-section">
+        <hr class="separateur" />
+        <span class="eyebrow">Votre Expérience</span>
+        <h2 class="titre-commande">Donnez votre avis sur la réservation</h2>
+        <p class="sous-titre-commande">
+          La simplicité de réservation et les options proposées ont-elles été à la hauteur d'un service 5 étoiles ?
+        </p>
+
+        <div class="avis-form-box">
+          <div class="rating-row">
+            <span class="rating-label">Votre note :</span>
+            <div class="stars-group" id="starsGroup" role="radiogroup" aria-label="Note sur 5 étoiles">
+              <button type="button" class="star-btn" data-note="1" aria-label="1 étoile">★</button>
+              <button type="button" class="star-btn" data-note="2" aria-label="2 étoiles">★</button>
+              <button type="button" class="star-btn" data-note="3" aria-label="3 étoiles">★</button>
+              <button type="button" class="star-btn" data-note="4" aria-label="4 étoiles">★</button>
+              <button type="button" class="star-btn" data-note="5" aria-label="5 étoiles">★</button>
+            </div>
+            <span id="libelleNote" class="rating-caption">Sélectionnez une note</span>
+          </div>
+
+          <div class="field-group">
+            <label for="commentaireAvis">Votre commentaire (facultatif)</label>
+            <textarea
+              id="commentaireAvis"
+              rows="3"
+              placeholder="Partagez votre impression sur la rapidité de réservation, le choix des tables ou le menu..."
+            ></textarea>
+          </div>
+
+          <button type="button" id="btnEnvoyerAvis" class="btn-primary btn-luxe btn-inline">
+            <span>Publier mon avis</span>
+          </button>
+
+          <div id="messageAvis" class="message"></div>
+        </div>
+
+        <div id="listeAvis" class="liste-avis"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
